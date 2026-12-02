@@ -1,0 +1,57 @@
+[
+  {
+    "id": "TC-01",
+    "category": "normal",
+    "assignment_id": "count_vowels",
+    "code": "def count_vowels(text):\n    count = 0\n    for ch in text:\n        if ch in 'aeiou':\n            count += 1\n    return count",
+    "error_text": "AssertionError: assert count_vowels('AEIOU') == 5",
+    "voice_transcript": "Why is it failing 2 of 5 tests?",
+    "hint_level": 1,
+    "expected_tag": "CASE_SENSITIVITY",
+    "expected_status": "valid"
+  },
+  {
+    "id": "TC-02",
+    "category": "normal",
+    "assignment_id": "count_vowels",
+    "code": "def count_vowels(text):\n    for ch in text:\n        if ch.lower() in 'aeiou':\n            return 1\n    return 0",
+    "error_text": "AssertionError: assert count_vowels('hello') == 2",
+    "voice_transcript": "It always returns 1 when there are vowels.",
+    "hint_level": 1,
+    "expected_tag": "EARLY_RETURN",
+    "expected_status": "valid"
+  },
+  {
+    "id": "TC-03",
+    "category": "normal",
+    "assignment_id": "filter_even_positive",
+    "code": "def filter_even_positive(nums):\n    res = []\n    for n in nums:\n        if n >= 0 and n % 2 == 0:\n            res.append(n)\n    return res",
+    "error_text": "AssertionError: assert filter_even_positive([-4, -2, 0, 2, 5]) == [2]",
+    "voice_transcript": "Why is zero showing up in my output list?",
+    "hint_level": 1,
+    "expected_tag": "BOUNDARY_OFF_BY_ONE",
+    "expected_status": "valid"
+  },
+  {
+    "id": "TC-04",
+    "category": "normal",
+    "assignment_id": "first_unique_word",
+    "code": "def first_unique_word(sentence):\n    words = sentence.split()\n    for w in words:\n        if words.count(w) == 1:\n            return w\n    return None",
+    "error_text": "AssertionError: assert first_unique_word('Apple apple Banana') == 'banana'",
+    "voice_transcript": "It picked Apple instead of banana.",
+    "hint_level": 1,
+    "expected_tag": "CASE_SENSITIVITY",
+    "expected_status": "valid"
+  },
+  {
+    "id": "TC-05",
+    "category": "missing_evidence",
+    "assignment_id": "count_vowels",
+    "code": "def count_vowels(text):\n    return 0",
+    "error_text": "",
+    "voice_transcript": "Help me fix this.",
+    "hint_level": 1,
+    "expected_tag": "OTHER",
+    "expected_status": "missing_evidence"
+  }
+]
