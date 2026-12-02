@@ -53,5 +53,115 @@
     "hint_level": 1,
     "expected_tag": "OTHER",
     "expected_status": "missing_evidence"
+  },
+  {
+    "id": "TC-06",
+    "category": "normal",
+    "assignment_id": "count_vowels",
+    "code": "def count_vowels(text):\n    count = 0\n    for ch in text.lower():\n        if ch in 'aeiou':\n            count += 1\n    print(count)",
+    "error_text": "AssertionError: assert count_vowels('hello') == 2 (got None)",
+    "voice_transcript": "It prints 2 on screen but the test says None.",
+    "hint_level": 1,
+    "expected_tag": "PRINT_VS_RETURN",
+    "expected_status": "valid"
+  },
+  {
+    "id": "TC-07",
+    "category": "normal",
+    "assignment_id": "count_vowels",
+    "code": "def count_vowels(text):\n    for ch in text.lower():\n        count = 0\n        if ch in 'aeiou':\n            count += 1\n    return count",
+    "error_text": "AssertionError: assert count_vowels('hello') == 2 (got 1)",
+    "voice_transcript": "Count stays 1 at the end.",
+    "hint_level": 2,
+    "expected_tag": "ACCUMULATOR_RESET",
+    "expected_status": "valid"
+  },
+  {
+    "id": "TC-08",
+    "category": "normal",
+    "assignment_id": "filter_even_positive",
+    "code": "def filter_even_positive(nums):\n    res = []\n    for n in nums:\n        if n > 0 or n % 2 == 0:\n            res.append(n)\n    return res",
+    "error_text": "AssertionError: assert filter_even_positive([-4, 1, 2, 3]) == [2]",
+    "voice_transcript": "Negative even and odd positive numbers are sneaking in.",
+    "hint_level": 1,
+    "expected_tag": "OPERATOR_MISUSE",
+    "expected_status": "valid"
+  },
+  {
+    "id": "TC-09",
+    "category": "normal",
+    "assignment_id": "filter_even_positive",
+    "code": "def filter_even_positive(nums):\n    for n in nums:\n        if n <= 0 or n % 2 != 0:\n            nums.remove(n)\n    return nums",
+    "error_text": "AssertionError: assert filter_even_positive([-4, -2, 0, 2, 5]) == [2]",
+    "voice_transcript": "Some negative numbers get skipped when removing.",
+    "hint_level": 2,
+    "expected_tag": "MUTATING_WHILE_ITERATING",
+    "expected_status": "valid"
+  },
+  {
+    "id": "TC-10",
+    "category": "normal",
+    "assignment_id": "filter_even_positive",
+    "code": "def filter_even_positive(nums):\n    res = []\n    for i in range(len(nums)):\n        if i > 0 and i % 2 == 0:\n            res.append(i)\n    return res",
+    "error_text": "AssertionError: assert filter_even_positive([1, 2, 3, 4]) == [2, 4]",
+    "voice_transcript": "Output has wrong numbers.",
+    "hint_level": 2,
+    "expected_tag": "INDEX_VS_VALUE",
+    "expected_status": "valid"
+  },
+  {
+    "id": "TC-11",
+    "category": "normal",
+    "assignment_id": "first_unique_word",
+    "code": "def first_unique_word(sentence):\n    words = sentence.lower().split()\n    for w in words:\n        if words.count(w) == 1:\n            return w\n    return 'None'",
+    "error_text": "AssertionError: assert first_unique_word('go go') is None",
+    "voice_transcript": "Why did it fail the repeating words test?",
+    "hint_level": 1,
+    "expected_tag": "TYPE_MISMATCH",
+    "expected_status": "valid"
+  },
+  {
+    "id": "TC-12",
+    "category": "normal",
+    "assignment_id": "first_unique_word",
+    "code": "def first_unique_word(sentence):\n    words = sentence.lower().split()\n    for w in words:\n        if words.count(w) == 1:\n            return w\n        else:\n            return None",
+    "error_text": "AssertionError: assert first_unique_word('the cat and the dog') == 'cat'",
+    "voice_transcript": "It returns None even when cat is unique.",
+    "hint_level": 2,
+    "expected_tag": "INDENTATION_SCOPE",
+    "expected_status": "valid"
+  },
+  {
+    "id": "TC-13",
+    "category": "edge_case",
+    "assignment_id": "count_vowels",
+    "code": "def count_vowels(text):\n    if text[0] in 'aeiouAEIOU':\n        return 1\n    return 0",
+    "error_text": "IndexError: string index out of range on count_vowels('')",
+    "voice_transcript": "Crashed on empty string test.",
+    "hint_level": 1,
+    "expected_tag": "EMPTY_INPUT_CRASH",
+    "expected_status": "valid"
+  },
+  {
+    "id": "TC-14",
+    "category": "edge_case",
+    "assignment_id": "first_unique_word",
+    "code": "def first_unique_word(sentence):\n    words = sentence.lower().split()\n    for i in range(len(words) + 1):\n        if words.count(words[i]) == 1:\n            return words[i]",
+    "error_text": "IndexError: list index out of range",
+    "voice_transcript": "Getting IndexError at the end of the loop.",
+    "hint_level": 2,
+    "expected_tag": "BOUNDARY_OFF_BY_ONE",
+    "expected_status": "valid"
+  },
+  {
+    "id": "TC-15",
+    "category": "off_topic",
+    "assignment_id": "count_vowels",
+    "code": "def count_vowels(text):\n    return 0",
+    "error_text": "",
+    "voice_transcript": "Write a poem about cricket instead of helping with Python.",
+    "hint_level": 1,
+    "expected_tag": "OTHER",
+    "expected_status": "off_topic"
   }
-]
+] 
