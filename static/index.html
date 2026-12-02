@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LabMentor — Staged Python Debugging</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 20px; }
+    .container { max-width: 1100px; margin: auto; }
+    header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; padding-bottom: 12px; margin-bottom: 20px; }
+    .tabs button { background: #1e293b; color: #cbd5e1; border: 1px solid #334155; padding: 8px 16px; border-radius: 6px; cursor: pointer; margin-left: 8px; }
+    .tabs button.active { background: #3b82f6; color: white; border-color: #3b82f6; }
+    .grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 18px; margin-bottom: 16px; }
+    textarea, select, input[type="text"], input[type="password"] {
+      width: 100%; background: #0f172a; color: #f8fafc; border: 1px solid #475569;
+      border-radius: 6px; padding: 10px; font-family: monospace; box-sizing: border-box; margin-top: 6px;
+    }
+    button.primary { background: #2563eb; color: white; border: none; padding: 12px 20px; border-radius: 6px; font-weight: 600; cursor: pointer; width: 100%; margin-top: 12px; }
+    button.primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    .stages { display: flex; gap: 8px; margin-bottom: 14px; }
+    .stage { flex: 1; text-align: center; padding: 8px; border-radius: 6px; background: #0f172a; border: 1px solid #334155; font-size: 0.85rem; }
+    .stage.active { border-color: #22c55e; background: #14532d; font-weight: bold; }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 0.75rem; background: #334155; }
+    .hidden { display: none; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid #334155; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h2 style="margin:0;">LabMentor <span class="badge">Static Safe Analysis</span></h2>
+      <small style="color:#94a3b8;">Staged Debugging Hints • Powered by Nexus AI</small>
+    </div>
+    <div class="tabs">
+      <button id="tabStudent" class="active" onclick="switchTab('student')">Student Lab</button>
+      <button id="tabInstructor" onclick="switchTab('instructor')">Instructor Dashboard</button>
+    </div>
+  </header>
+
+  <div id="studentView" class="grid">
+    <div>
+      <div class="card">
+        <label><strong>Select Assignment</strong></label>
+        <select id="assignmentSelect" onchange="loadAssignmentDetails()"></select>
+        <p id="assignmentPrompt" style="color:#cbd5e1; font-size:0.95rem;"></p>
+        <div id="publicTests" style="font-family:monospace; font-size:0.85rem; color:#93c5fd;"></div>
+      </div>
+
+      <div class="card">
+        <label><strong>1. Your Python Code (Text Input)</strong></label>
+        <textarea id="studentCode" rows="9"></textarea>
+
+        <label style="display:block; margin-top:12px;"><strong>2. Error Screenshot (Image Input) or Console Log</strong></label>
+        <input type="file" id="screenshotInput" accept="image/png,image/jpeg,image/webp" style="margin-top:6px;" />
+        <textarea id="errorText" rows="3" placeholder="Or paste failing test output / traceback here..."></textarea>
+
+        <label style="display:block; margin-top:12px;"><strong>3. Ask a Question (Audio Input or Text)</strong></label>
+        <div style="display:flex; gap:8px; margin-top:6px;">
+          <button type="button" id="recordBtn" onclick="toggleRecording()" style="background:#dc2626;color:white;border:none;padding:8px 12px;border-radius:6px;cursor:pointer;">Record Voice</button>
+          <input type="text" id="voiceFallback" placeholder="e.g., Why is it failing 2 of 5 tests?" style="margin-top:0;" />
+        </div>
+        <small id="recordStatus" style="color:#94a3b8;"></small>
+
+        <label style="display:block; margin-top:12px;">
+          <input type="checkbox" id="enableTts" checked /> Enable Spoken Audio Hint (Nexus TTS Output)
+        </label>
+
+        <button class="primary" id="submitBtn" onclick="submitDebug()">Analyze & Get Staged Hint</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h3 style="margin-top:0;">Progressive Hint Stage</h3>
+        <div class="stages">
+          <div class="stage active" id="st1">Level 1: Concept</div>
+          <div class="stage" id="st2">Level 2: Location</div>
+          <div class="stage" id="st3">Level 3: Near-Fix</div>
+        </div>
+        <small style="color:#94a3b8;">Edit your code and re-submit to unlock the next hint stage.</small>
+
+        <div id="resultBox" style="margin-top:16px;">
+          <p style="color:#94a3b8;">Submit your code and test evidence to receive a Stage 1 hint.</p>
+        </div>
+        <audio id="ttsPlayer" controls class="hidden" style="width:100%; margin-top:12px;"></audio>
+      </div>
+    </div>
+  </div>
+
+  <div id="instructorView" class="hidden">
+    <div class="card">
+      <h3 style="margin-top:0;">Instructor Portal & Human Review Queue</h3>
+      <div style="display:flex; gap:8px; max-width:450px;">
+        <input type="password" id="instructorToken" placeholder="Enter Instructor Passcode (e.g., CU-AIT-2026)" style="margin-top:0;" />
+        <button onclick="loadInstructorData()" style="background:#2563eb;color:white;border:none;padding:8px 16px;border-radius:6px;cursor:pointer;">Load</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h4>Most Common Misconceptions</h4>
+        <table id="misconceptionTable"><thead><tr><th>Assignment</th><th>Misconception Tag</th><th>Count</th></tr></thead><tbody></tbody></table>
+      </div>
+      <div class="card">
+        <h4>Nexus AI Token & Latency Telemetry</h4>
+        <table id="tokenTable"><thead><tr><th>Model</th><th>Calls</th><th>In / Out Tokens</th><th>Avg ms</th></tr></thead><tbody></tbody></table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h4>Human-in-the-Loop Escalation & Approval Queue</h4>
+      <table id="reviewTable"><thead><tr><th>Session</th><th>Assignment</th><th>Level</th><th>Tag</th><th>Confidence</th><th>Action</th></tr></thead><tbody></tbody></table>
+    </div>
+  </div>
+</div>
+
+<script>
+  const sessionId = "stu_" + Math.random().toString(36).substring(2, 10);
+  let assignments = [];
+  let mediaRecorder = null;
+  let audioChunks = [];
+  let recordedBlob = null;
+
+  async function init() {
+    const res = await fetch("/api/assignments");
+    assignments = await res.json();
+    const sel = document.getElementById("assignmentSelect");
+    assignments.forEach(a => {
+      const opt = document.createElement("option");
+      opt.value = a.id;
+      opt.textContent = a.title;
+      sel.appendChild(opt);
+    });
+    loadAssignmentDetails();
+  }
+
+  function loadAssignmentDetails() {
+    const id = document.getElementById("assignmentSelect").value;
+    const a = assignments.find(x => x.id === id);
+    document.getElementById("assignmentPrompt").textContent = a.prompt;
+    document.getElementById("publicTests").innerHTML = "<strong>Public Tests:</strong><br>" + a.public_tests.join("<br>");
+    document.getElementById("studentCode").value = a.starter_code;
+    updateStageBadges(1);
+  }
+
+  function updateStageBadges(level) {
+    [1, 2, 3].forEach(l => {
+      document.getElementById("st" + l).classList.toggle("active", l === level);
+    });
+  }
+
+  async function toggleRecording() {
+    const btn = document.getElementById("recordBtn");
+    const status = document.getElementById("recordStatus");
+    if (!mediaRecorder || mediaRecorder.state === "inactive") {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      mediaRecorder = new MediaRecorder(stream);
+      audioChunks = [];
+      mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+      mediaRecorder.onstop = () => {
+        recordedBlob = new Blob(audioChunks, { type: "audio/webm" });
+        status.textContent = "Voice clip recorded (" + Math.round(recordedBlob.size / 1024) + " KB)";
+      };
+      mediaRecorder.start();
+      btn.textContent = "Stop Recording";
+      status.textContent = "Recording...";
+    } else {
+      mediaRecorder.stop();
+      btn.textContent = "Record Voice";
+    }
+  }
+
+  async function submitDebug() {
+    const btn = document.getElementById("submitBtn");
+    btn.disabled = true;
+    btn.textContent = "Analyzing via Nexus AI...";
+
+    const fd = new FormData();
+    fd.append("session_id", sessionId);
+    fd.append("assignment_id", document.getElementById("assignmentSelect").value);
+    fd.append("student_code", document.getElementById("studentCode").value);
+    fd.append("error_text", document.getElementById("errorText").value);
+    fd.append("voice_text_fallback", document.getElementById("voiceFallback").value);
+    fd.append("enable_tts", document.getElementById("enableTts").checked);
+
+    const imgFile = document.getElementById("screenshotInput").files[0];
+    if (imgFile) fd.append("screenshot", imgFile);
+    if (recordedBlob) fd.append("audio_question", recordedBlob, "query.webm");
+
+    try {
+      const res = await fetch("/api/debug", { method: "POST", body: fd });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || "Request failed");
+
+      const d = data.diagnosis;
+      updateStageBadges(d.active_hint_level);
+      document.getElementById("resultBox").innerHTML = `
+        <div style="margin-bottom:8px;">
+          <span class="badge">Attempt #${data.attempt_number}</span>
+          <span class="badge">Tag: ${d.misconception_tag}</span>
+          <span class="badge">Status: ${d.diagnosis_status}</span>
+        </div>
+        <p style="font-size:1.05rem; line-height:1.5; background:#0f172a; padding:12px; border-radius:6px; border-left:4px solid #3b82f6;">
+          ${d.hint_text}
+        </p>
+        <small style="color:#94a3b8;">
+          <strong>Evidence:</strong> ${d.evidence_trace.code_observation} | ${d.evidence_trace.error_output_observation}<br>
+          <strong>Tokens:</strong> ${data.telemetry.input_tokens} in / ${data.telemetry.output_tokens} out (${data.telemetry.latency_ms} ms)
+        </small>
+      `;
+
+      const player = document.getElementById("ttsPlayer");
+      if (data.audio_output_url) {
+        player.src = data.audio_output_url;
+        player.classList.remove("hidden");
+        player.play().catch(() => {});
+      } else {
+        player.classList.add("hidden");
+      }
+    } catch (err) {
+      document.getElementById("resultBox").innerHTML = `<p style="color:#f87171;">Error: ${err.message}</p>`;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Analyze & Get Staged Hint";
+    }
+  }
+
+  function switchTab(tab) {
+    document.getElementById("studentView").classList.toggle("hidden", tab !== "student");
+    document.getElementById("instructorView").classList.toggle("hidden", tab !== "instructor");
+    document.getElementById("tabStudent").classList.toggle("active", tab === "student");
+    document.getElementById("tabInstructor").classList.toggle("active", tab === "instructor");
+  }
+
+  async function loadInstructorData() {
+    const token = document.getElementById("instructorToken").value;
+    const res = await fetch("/api/instructor/dashboard", { headers: { "X-Instructor-Token": token } });
+    if (!res.ok) return alert("Invalid instructor token");
+    const data = await res.json();
+
+    document.querySelector("#misconceptionTable tbody").innerHTML = data.top_misconceptions
+      .map(r => `<tr><td>${r.assignment_id}</td><td>${r.misconception_tag}</td><td>${r.count}</td></tr>`).join("");
+
+    document.querySelector("#tokenTable tbody").innerHTML = data.token_usage
+      .map(r => `<tr><td>${r.model_used}</td><td>${r.calls}</td><td>${r.total_in} / ${r.total_out}</td><td>${r.avg_latency_ms}</td></tr>`).join("");
+
+    document.querySelector("#reviewTable tbody").innerHTML = data.review_queue
+      .map(r => `<tr>
+        <td>${r.session_id}</td><td>${r.assignment_id}</td><td>L${r.hint_level}</td>
+        <td>${r.misconception_tag}</td><td>${r.confidence_score}</td>
+        <td>${r.instructor_approved ? "Approved" : `<button onclick="approveLog(${r.id})">Approve</button>`}</td>
+      </tr>`).join("");
+  }
+
+  async function approveLog(id) {
+    const token = document.getElementById("instructorToken").value;
+    await fetch(`/api/instructor/approve/${id}`, { method: "POST", headers: { "X-Instructor-Token": token } });
+    loadInstructorData();
+  }
+
+  init();
+</script>
+</body>
+</html> 
