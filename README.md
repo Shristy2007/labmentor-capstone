@@ -36,6 +36,6 @@
 
 1. **Clone the repository and install dependencies:**
    ```bash
-   git clone [https://github.com/Shristy2007/labmentor-capstone.git](https://github.com/Shristy2007/labmentor-capstone.git)
+  git clone https://github.com/Shristy2007/labmentor-capstone.git
    cd labmentor-capstone
-   pip install -r requirements.txt # labmentor-capstone
+   pip install -r requirements.txt # labmentor-capstone 
